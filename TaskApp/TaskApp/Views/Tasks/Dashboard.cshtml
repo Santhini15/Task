@@ -1,0 +1,67 @@
+﻿@using System.Text.Json
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h1 class="mb-4 d-flex justify-content-between align-items-center">
+    Task Dashboard
+    <a href="@Url.Action("Index", "Tasks")" class="btn btn-secondary">⬅ Back to Tasks</a>
+</h1>
+
+<div class="row g-4">
+    <!-- Completed vs Pending -->
+    <div class="col-md-6">
+        <div class="card p-3 shadow-sm">
+            <h5 class="text-center">Completion Status</h5>
+            <canvas id="completionChart" style="max-height:300px;"></canvas>
+        </div>
+    </div>
+
+    <!-- Tasks by Category -->
+    <div class="col-md-6">
+        <div class="card p-3 shadow-sm">
+            <h5 class="text-center">Tasks by Category</h5>
+            <canvas id="categoryChart" style="max-height:300px;"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Data from Controller
+    const completed = @ViewBag.CompletedTasks;
+    const pending = @ViewBag.PendingTasks;
+    const categories = @Html.Raw(JsonSerializer.Serialize(ViewBag.Categories));
+    const categoryCounts = @Html.Raw(JsonSerializer.Serialize(ViewBag.CategoryCounts));
+
+    // Pie Chart - Completed vs Pending
+    new Chart(document.getElementById('completionChart'), {
+        type: 'pie',
+        data: {
+            labels: ['Completed', 'Pending'],
+            datasets: [{
+                data: [completed, pending],
+                backgroundColor: ['#28a745', '#ffc107']
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    // Bar Chart - Tasks by Category
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'bar',
+        data: {
+            labels: categories,
+            datasets: [{
+                label: 'Tasks by Category',
+                data: categoryCounts,
+                backgroundColor: '#007bff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+</script>

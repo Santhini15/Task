@@ -1,0 +1,86 @@
+﻿@model IEnumerable<TaskApp.Models.TaskItem>
+@{
+    ViewData["Title"] = "Tasks";
+}
+
+<h1>Tasks</h1>
+
+<p>
+    <a class="btn btn-primary" href="/Tasks/Create">Create New Task</a>
+    <a class="btn btn-info" href="/Tasks/Dashboard">View Dashboard</a>
+</p>
+
+<!-- Upcoming Deadlines Notification -->
+@if (ViewBag.UpcomingDeadlines != null && ViewBag.UpcomingDeadlines.Count > 0)
+{
+    <div class="alert alert-warning">
+        <strong>⚠ Upcoming Deadlines!</strong>
+        <ul class="mb-0">
+            @foreach (var task in ViewBag.UpcomingDeadlines)
+            {
+                <li>@task.Name - Due @task.DueDate?.ToString("MMM dd, yyyy")</li>
+            }
+        </ul>
+    </div>
+}
+
+<!-- Search & Filter Form -->
+<form method="get" class="mb-3 d-flex flex-wrap gap-2">
+    <input type="text" name="searchString" class="form-control w-auto" placeholder="Search..." value="@Context.Request.Query["searchString"]" />
+
+    <select name="category" class="form-select w-auto">
+        <option value="">All Categories</option>
+        <option value="Work" selected="@( "Work" == Context.Request.Query["category"] )">Work</option>
+        <option value="Personal" selected="@( "Personal" == Context.Request.Query["category"] )">Personal</option>
+        <option value="Home" selected="@( "Home" == Context.Request.Query["category"] )">Home</option>
+    </select>
+
+    <select name="priority" class="form-select w-auto">
+        <option value="">All Priorities</option>
+        <option value="Low" selected="@( "Low" == Context.Request.Query["priority"] )">Low</option>
+        <option value="Medium" selected="@( "Medium" == Context.Request.Query["priority"] )">Medium</option>
+        <option value="High" selected="@( "High" == Context.Request.Query["priority"] )">High</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Due Date</th>
+            <th>Priority</th>
+            <th>Category</th>
+            <th>Completed</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Description</td>
+                <td>@item.DueDate?.ToString("yyyy-MM-dd")</td>
+                <td>@item.Priority</td>
+                <td>@item.Category</td>
+                <td>
+                    @if (item.IsCompleted)
+                    {
+                        <span class="badge bg-success">Yes</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">No</span>
+                    }
+                </td>
+                <td>
+                    <a class="btn btn-sm btn-warning" href="/Tasks/Edit/@item.Id">Edit</a>
+                    <a class="btn btn-sm btn-danger" href="/Tasks/Delete/@item.Id">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
